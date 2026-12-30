@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI Camera Segmentation</string>
+    <string name="live_segmentation_on">实时人物分割：开</string>
+    <string name="live_segmentation_off">实时人物分割：关</string>
+    <string name="segmentation_mask">人物分割遮罩</string>
+    <string name="open_latest_photo">在相册中查看最近拍摄的照片</string>
+    <string name="open_photo_unavailable">无法在相册中打开这张照片</string>
+</resources>
