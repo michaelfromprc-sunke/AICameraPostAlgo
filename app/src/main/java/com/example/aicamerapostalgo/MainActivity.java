@@ -92,6 +92,7 @@ public class MainActivity extends Activity {
     private SegmentationProcessor liveSegmentation;
     private SegmentationProcessor photoSegmentation;
     private PreviewBarcodeScanner barcodeScanner;
+    private PreviewFaceDetector faceDetector;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -116,6 +117,11 @@ public class MainActivity extends Activity {
         barcodeToggle.setOnCheckedChangeListener(
                 (button, checked) -> barcodeScanner.setEnabled(checked));
         barcodeScanner.setEnabled(barcodeToggle.isChecked());
+        faceDetector = new PreviewFaceDetector(findViewById(R.id.face_result),
+                findViewById(R.id.face_overlay));
+        ToggleButton faceToggle = findViewById(R.id.face_detection_toggle);
+        faceToggle.setOnCheckedChangeListener((button, checked) -> faceDetector.setEnabled(checked));
+        faceDetector.setEnabled(faceToggle.isChecked());
 
         View root = (View) previewContainer.getParent();
         root.addOnLayoutChangeListener((view, left, top, right, bottom,
@@ -143,6 +149,7 @@ public class MainActivity extends Activity {
             public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int width, int height) {
                 // TextureView 在尺寸变化时会将默认 buffer 改为 View 的大小。
                 setPreviewBufferSize(texture);
+                resetPreviewDetections();
             }
 
             @Override
@@ -195,9 +202,14 @@ public class MainActivity extends Activity {
         switchButton.setEnabled(false);
     }
 
+    private void resetPreviewDetections() {
+        barcodeScanner.resetPreview();
+        faceDetector.resetPreview();
+    }
+
     private void closeCamera() {
         previewReady = false;
-        barcodeScanner.resetPreview();
+        resetPreviewDetections();
         if (session != null) {
             session.close();
             session = null;
@@ -546,8 +558,9 @@ public class MainActivity extends Activity {
             return;
         }
         int frameRotation = (360 + (int) preview.getRotation()) % 360;
-        barcodeScanner.onPreviewFrame(preview, frameRotation,
-                lensFacing == CameraCharacteristics.LENS_FACING_FRONT);
+        boolean frontFacing = lensFacing == CameraCharacteristics.LENS_FACING_FRONT;
+        barcodeScanner.onPreviewFrame(preview, frameRotation, frontFacing);
+        faceDetector.onPreviewFrame(preview, frameRotation, frontFacing);
         processLiveSegmentation(frameRotation);
     }
 
@@ -619,7 +632,7 @@ public class MainActivity extends Activity {
         switchButton.setEnabled(false);
         latestPhoto.setEnabled(false);
         clearLiveMask();
-        barcodeScanner.resetPreview();
+        resetPreviewDetections();
         try {
             CaptureRequest.Builder request = camera.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE);
             request.addTarget(imageReader.getSurface());
@@ -774,6 +787,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         closeCamera();
         barcodeScanner.close();
+        faceDetector.close();
         if (cameraThread != null) {
             cameraThread.quitSafely();
         }

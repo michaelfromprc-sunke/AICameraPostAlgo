@@ -11,21 +11,29 @@ import android.view.View;
 import java.util.Collections;
 import java.util.List;
 
-public final class BarcodeOverlayView extends View {
+/** Draws boxes already normalized to the visible preview. */
+public final class DetectionOverlayView extends View {
     private final Paint outline = new Paint(Paint.ANTI_ALIAS_FLAG);
     private List<RectF> boxes = Collections.emptyList();
 
-    public BarcodeOverlayView(Context context, AttributeSet attrs) {
+    public DetectionOverlayView(Context context, AttributeSet attrs) {
         super(context, attrs);
         outline.setColor(Color.rgb(79, 230, 181));
         outline.setStyle(Paint.Style.STROKE);
         outline.setStrokeWidth(2 * getResources().getDisplayMetrics().density);
     }
 
-    // 坐标已按实际显示方向转换到 [0, 1]，不依赖预览的像素尺寸。
+    void setOutlineColor(int color) {
+        outline.setColor(color);
+        invalidate();
+    }
+
     void setBoxes(List<RectF> boxes) {
         this.boxes = boxes;
-        setVisibility(boxes.isEmpty() ? GONE : VISIBLE);
+        int visibility = boxes.isEmpty() ? GONE : VISIBLE;
+        if (visibility != getVisibility()) {
+            setVisibility(visibility);
+        }
         invalidate();
     }
 

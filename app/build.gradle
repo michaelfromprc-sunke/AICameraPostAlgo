@@ -7,4 +7,5 @@ android { namespace 'com.example.aicamerapostalgo'; compileSdk 35
 dependencies {
     implementation 'com.google.mlkit:segmentation-selfie:16.0.0-beta6'
     implementation 'com.google.mlkit:barcode-scanning:17.3.0'
+    implementation 'com.google.mlkit:face-detection:16.1.7'
 }
