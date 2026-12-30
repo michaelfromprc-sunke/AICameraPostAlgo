@@ -91,6 +91,7 @@ public class MainActivity extends Activity {
 
     private SegmentationProcessor liveSegmentation;
     private SegmentationProcessor photoSegmentation;
+    private PreviewBarcodeScanner barcodeScanner;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -109,6 +110,12 @@ public class MainActivity extends Activity {
         segmentationToggle.setOnCheckedChangeListener(
                 (button, checked) -> setLiveSegmentationEnabled(checked));
         setLiveSegmentationEnabled(segmentationToggle.isChecked());
+        barcodeScanner = new PreviewBarcodeScanner(findViewById(R.id.barcode_result),
+                findViewById(R.id.barcode_overlay));
+        ToggleButton barcodeToggle = findViewById(R.id.barcode_scan_toggle);
+        barcodeToggle.setOnCheckedChangeListener(
+                (button, checked) -> barcodeScanner.setEnabled(checked));
+        barcodeScanner.setEnabled(barcodeToggle.isChecked());
 
         View root = (View) previewContainer.getParent();
         root.addOnLayoutChangeListener((view, left, top, right, bottom,
@@ -190,6 +197,7 @@ public class MainActivity extends Activity {
 
     private void closeCamera() {
         previewReady = false;
+        barcodeScanner.resetPreview();
         if (session != null) {
             session.close();
             session = null;
@@ -525,12 +533,26 @@ public class MainActivity extends Activity {
         performance.setText(photoStatus == null ? text : text + "\n" + photoStatus);
     }
 
+    private boolean canProcessPreview() {
+        return activityResumed && previewReady && !photoPending;
+    }
+
     private boolean canProcessLiveFrame() {
-        return liveSegmentationEnabled && activityResumed && previewReady && !photoPending;
+        return liveSegmentationEnabled && canProcessPreview();
     }
 
     private void processPreviewFrame() {
-        if (!canProcessLiveFrame() || liveInferenceRunning) {
+        if (!canProcessPreview()) {
+            return;
+        }
+        int frameRotation = (360 + (int) preview.getRotation()) % 360;
+        barcodeScanner.onPreviewFrame(preview, frameRotation,
+                lensFacing == CameraCharacteristics.LENS_FACING_FRONT);
+        processLiveSegmentation(frameRotation);
+    }
+
+    private void processLiveSegmentation(int frameRotation) {
+        if (!liveSegmentationEnabled || liveInferenceRunning) {
             return;
         }
 
@@ -542,7 +564,6 @@ public class MainActivity extends Activity {
         Bitmap frame = preview.getBitmap(
                 Math.max(1, (int) Math.round(frameSize.getWidth() * scale)),
                 Math.max(1, (int) Math.round(frameSize.getHeight() * scale)));
-        int frameRotation = (360 + (int) preview.getRotation()) % 360;
         long bitmapMs = (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000L;
         if (frame == null) {
             return;
@@ -598,6 +619,7 @@ public class MainActivity extends Activity {
         switchButton.setEnabled(false);
         latestPhoto.setEnabled(false);
         clearLiveMask();
+        barcodeScanner.resetPreview();
         try {
             CaptureRequest.Builder request = camera.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE);
             request.addTarget(imageReader.getSurface());
@@ -751,6 +773,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         closeCamera();
+        barcodeScanner.close();
         if (cameraThread != null) {
             cameraThread.quitSafely();
         }

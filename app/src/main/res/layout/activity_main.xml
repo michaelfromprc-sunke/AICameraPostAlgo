@@ -12,6 +12,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_gravity="center"/>
+        <com.example.aicamerapostalgo.BarcodeOverlayView
+                android:id="@+id/barcode_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:visibility="gone"/>
         <LinearLayout
                 android:id="@+id/preview_effects"
                 android:layout_width="wrap_content"
@@ -26,6 +32,18 @@
                     android:layout_height="wrap_content"
                     android:contentDescription="@string/segmentation_mask"
                     android:scaleType="fitXY"
+                    android:visibility="gone"/>
+            <TextView
+                    android:id="@+id/barcode_result"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#B3000000"
+                    android:ellipsize="end"
+                    android:gravity="top|start"
+                    android:maxLines="6"
+                    android:padding="6dp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
                     android:visibility="gone"/>
         </LinearLayout>
     </FrameLayout>
@@ -49,6 +67,15 @@
                     android:checked="false"
                     android:textOn="@string/live_segmentation_on"
                     android:textOff="@string/live_segmentation_off"/>
+            <ToggleButton
+                    android:id="@+id/barcode_scan_toggle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:minHeight="48dp"
+                    android:checked="false"
+                    android:textOn="@string/barcode_scan_on"
+                    android:textOff="@string/barcode_scan_off"/>
         </LinearLayout>
         <TextView
                 android:id="@+id/performance_text"
