@@ -28,6 +28,10 @@ public final class DetectionOverlayView extends View {
         invalidate();
     }
 
+    void clear() {
+        setBoxes(Collections.emptyList());
+    }
+
     void setBoxes(List<RectF> boxes) {
         this.boxes = boxes;
         int visibility = boxes.isEmpty() ? GONE : VISIBLE;

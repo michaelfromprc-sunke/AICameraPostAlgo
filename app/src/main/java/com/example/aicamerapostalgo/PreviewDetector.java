@@ -14,14 +14,13 @@ import android.widget.TextView;
 import com.google.android.gms.tasks.Task;
 import com.google.mlkit.vision.common.InputImage;
 
-import java.util.Collections;
 import java.util.List;
 
 /** Runs one independent preview detector. State and task callbacks stay on the main thread. */
 abstract class PreviewDetector<T> {
     private final String tag = getClass().getSimpleName();
     private final TextView resultView;
-    private final DetectionOverlayView overlay;
+    private final Runnable clearOverlay;
     private final String name;
     private final int waitingText;
     private final int failureText;
@@ -35,10 +34,10 @@ abstract class PreviewDetector<T> {
     private long nextFrameAtMs;
     private long framesSubmitted;
 
-    PreviewDetector(TextView resultView, DetectionOverlayView overlay, String name,
+    PreviewDetector(TextView resultView, Runnable clearOverlay, String name,
             int waitingText, int failureText, int maxFrameLongEdge, long intervalMs) {
         this.resultView = resultView;
-        this.overlay = overlay;
+        this.clearOverlay = clearOverlay;
         this.name = name;
         this.waitingText = waitingText;
         this.failureText = failureText;
@@ -57,7 +56,7 @@ abstract class PreviewDetector<T> {
         generation++;
         nextFrameAtMs = 0;
         lastDetectionCount = -1;
-        overlay.setBoxes(Collections.emptyList());
+        clearOverlay.run();
         setResultText(text(waitingText));
         resultView.setVisibility(enabled ? View.VISIBLE : View.GONE);
     }
@@ -89,6 +88,7 @@ abstract class PreviewDetector<T> {
                 rotationDegrees, frontFacing);
         int requestGeneration = generation;
         Task<List<T>> task;
+        long startedAt = SystemClock.elapsedRealtime();
         try {
             task = detect(InputImage.fromBitmap(input, rotationDegrees));
         } catch (RuntimeException error) {
@@ -109,7 +109,7 @@ abstract class PreviewDetector<T> {
                 return;
             }
             List<T> detections = completed.getResult();
-            showResults(detections, geometry);
+            showResults(detections, geometry, SystemClock.elapsedRealtime() - startedAt);
             if (detections.size() != lastDetectionCount) {
                 lastDetectionCount = detections.size();
                 Log.i(tag, name + " count=" + lastDetectionCount);
@@ -126,14 +126,14 @@ abstract class PreviewDetector<T> {
     }
 
     private void showFailure(Exception error) {
-        overlay.setBoxes(Collections.emptyList());
+        clearOverlay.run();
         lastDetectionCount = -1;
         if (setResultText(text(failureText))) {
             Log.w(tag, name + " inference failed", error);
         }
     }
 
-    private boolean setResultText(String result) {
+    final boolean setResultText(String result) {
         if (TextUtils.equals(resultView.getText(), result)) {
             return false;
         }
@@ -145,11 +145,6 @@ abstract class PreviewDetector<T> {
         return resultView.getResources().getString(resourceId, args);
     }
 
-    final void render(List<RectF> boxes, String result) {
-        overlay.setBoxes(boxes);
-        setResultText(result);
-    }
-
     final void close() {
         enabled = false;
         resetPreview();
@@ -157,31 +152,43 @@ abstract class PreviewDetector<T> {
     }
 
     abstract Task<List<T>> detect(InputImage image);
-    abstract void showResults(List<T> detections, FrameGeometry geometry);
+    abstract void showResults(List<T> detections, FrameGeometry geometry, long elapsedMs);
     abstract void closeDetector();
 
     static final class FrameGeometry {
         private final int width;
         private final int height;
+        private final boolean frontFacing;
         private final boolean flipX;
         private final boolean flipY;
 
-        FrameGeometry(int inputWidth, int inputHeight, int rotationDegrees, boolean mirrored) {
+        FrameGeometry(int inputWidth, int inputHeight, int rotationDegrees, boolean frontFacing) {
             boolean swapsAxes = rotationDegrees % 180 != 0;
             width = swapsAxes ? inputHeight : inputWidth;
             height = swapsAxes ? inputWidth : inputHeight;
-            flipX = mirrored && !swapsAxes;
-            flipY = mirrored && swapsAxes;
+            this.frontFacing = frontFacing;
+            flipX = frontFacing && !swapsAxes;
+            flipY = frontFacing && swapsAxes;
+        }
+
+        boolean isFrontFacing() {
+            return frontFacing;
+        }
+
+        // The SDK returns coordinates in the rotated input. Restore the TextureView mirror.
+        float previewX(float x) {
+            return flipX ? 1f - x / width : x / width;
+        }
+
+        float previewY(float y) {
+            return flipY ? 1f - y / height : y / height;
         }
 
         RectF previewBox(Rect bounds) {
-            float left = bounds.left / (float) width;
-            float right = bounds.right / (float) width;
-            float top = bounds.top / (float) height;
-            float bottom = bounds.bottom / (float) height;
-            // Undo the input flip in the rotated ML Kit coordinates.
-            return new RectF(flipX ? 1 - right : left, flipY ? 1 - bottom : top,
-                    flipX ? 1 - left : right, flipY ? 1 - top : bottom);
+            return new RectF(previewX(flipX ? bounds.right : bounds.left),
+                    previewY(flipY ? bounds.bottom : bounds.top),
+                    previewX(flipX ? bounds.left : bounds.right),
+                    previewY(flipY ? bounds.top : bounds.bottom));
         }
     }
 }

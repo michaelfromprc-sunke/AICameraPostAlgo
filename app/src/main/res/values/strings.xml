@@ -18,6 +18,21 @@
     <string name="face_detection_size">#%1$d · %2$d×%3$d px</string>
     <string name="face_detection_smile">微笑 %1$s</string>
     <string name="face_detection_eyes">睁眼 左%1$s 右%2$s</string>
+    <string name="face_mesh_on">人脸网格：开</string>
+    <string name="face_mesh_off">人脸网格：关</string>
+    <string name="face_mesh_waiting">人脸网格\n等待预览帧</string>
+    <string name="face_mesh_failed">人脸网格检测失败</string>
+    <string name="face_mesh_empty">未检测到人脸网格</string>
+    <string name="face_mesh_count">网格人脸：%1$d</string>
+    <string name="face_mesh_vertices">#%1$d · 顶点 %2$d</string>
+    <string name="face_mesh_time">推理 %1$d ms</string>
+    <string name="selfie_guide_enter">请将脸移入画面</string>
+    <string name="selfie_guide_one_person">请单人入镜</string>
+    <string name="selfie_guide_center">请将脸移到中央</string>
+    <string name="selfie_guide_closer">请靠近一点</string>
+    <string name="selfie_guide_farther">请退远一点</string>
+    <string name="selfie_guide_face_camera">请正对镜头</string>
+    <string name="selfie_guide_ready">已就绪，可拍照</string>
     <string name="open_latest_photo">在相册中查看最近拍摄的照片</string>
     <string name="open_photo_unavailable">无法在相册中打开这张照片</string>
 </resources>

@@ -19,12 +19,14 @@ final class PreviewBarcodeScanner extends PreviewDetector<Barcode> {
     private static final int MAX_FRAME_LONG_EDGE = 1280;
     private static final int MAX_VALUE_CHARS = 120;
 
+    private final DetectionOverlayView overlay;
     private BarcodeScanner scanner;
 
     PreviewBarcodeScanner(TextView resultView, DetectionOverlayView overlay) {
         // Preserve near-preview resolution: the small segmentation frame is too small for dense codes.
-        super(resultView, overlay, "Barcode scan", R.string.barcode_scan_waiting,
+        super(resultView, overlay::clear, "Barcode scan", R.string.barcode_scan_waiting,
                 R.string.barcode_scan_failed, MAX_FRAME_LONG_EDGE, SCAN_INTERVAL_MS);
+        this.overlay = overlay;
     }
 
     @Override
@@ -36,7 +38,7 @@ final class PreviewBarcodeScanner extends PreviewDetector<Barcode> {
     }
 
     @Override
-    void showResults(List<Barcode> barcodes, FrameGeometry geometry) {
+    void showResults(List<Barcode> barcodes, FrameGeometry geometry, long elapsedMs) {
         List<RectF> boxes = new ArrayList<>(barcodes.size());
         List<String> values = new ArrayList<>(barcodes.size());
         for (Barcode barcode : barcodes) {
@@ -67,7 +69,8 @@ final class PreviewBarcodeScanner extends PreviewDetector<Barcode> {
 
         String result = barcodes.isEmpty() ? text(R.string.barcode_scan_waiting)
                 : text(R.string.barcode_scan_result, barcodes.size(), TextUtils.join("\n", values));
-        render(boxes, result);
+        overlay.setBoxes(boxes);
+        setResultText(result);
     }
 
     @Override

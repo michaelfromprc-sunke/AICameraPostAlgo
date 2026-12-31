@@ -12,6 +12,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_gravity="center"/>
+        <com.example.aicamerapostalgo.FaceMeshOverlayView
+                android:id="@+id/face_mesh_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:visibility="gone"/>
         <com.example.aicamerapostalgo.DetectionOverlayView
                 android:id="@+id/barcode_overlay"
                 android:layout_width="match_parent"
@@ -29,7 +35,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|start"
-                android:layout_margin="8dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginTop="8dp"
                 android:orientation="vertical">
             <!-- 原始遮罩直接缩放到与预览同宽高比的窗口。 -->
             <ImageView
@@ -64,6 +71,18 @@
                     android:textColor="#FFFFFF"
                     android:textSize="12sp"
                     android:visibility="gone"/>
+            <TextView
+                    android:id="@+id/face_mesh_result"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#B3000000"
+                    android:ellipsize="end"
+                    android:gravity="top|start"
+                    android:maxLines="6"
+                    android:padding="6dp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:visibility="gone"/>
         </LinearLayout>
     </FrameLayout>
     <LinearLayout
@@ -76,7 +95,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:scrollbars="none">
+                android:scrollbars="horizontal">
             <LinearLayout
                     android:id="@+id/feature_panel"
                     android:layout_width="wrap_content"
@@ -108,6 +127,15 @@
                         android:checked="false"
                         android:textOn="@string/face_detection_on"
                         android:textOff="@string/face_detection_off"/>
+                <ToggleButton
+                        android:id="@+id/face_mesh_toggle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:minHeight="48dp"
+                        android:checked="false"
+                        android:textOn="@string/face_mesh_on"
+                        android:textOff="@string/face_mesh_off"/>
             </LinearLayout>
         </HorizontalScrollView>
         <TextView

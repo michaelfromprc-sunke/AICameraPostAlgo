@@ -44,7 +44,9 @@ import com.google.mlkit.vision.segmentation.selfie.SelfieSegmenterOptions;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String TAG = "MainActivity";
@@ -91,8 +93,7 @@ public class MainActivity extends Activity {
 
     private SegmentationProcessor liveSegmentation;
     private SegmentationProcessor photoSegmentation;
-    private PreviewBarcodeScanner barcodeScanner;
-    private PreviewFaceDetector faceDetector;
+    private final List<PreviewDetector<?>> previewDetectors = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -111,17 +112,12 @@ public class MainActivity extends Activity {
         segmentationToggle.setOnCheckedChangeListener(
                 (button, checked) -> setLiveSegmentationEnabled(checked));
         setLiveSegmentationEnabled(segmentationToggle.isChecked());
-        barcodeScanner = new PreviewBarcodeScanner(findViewById(R.id.barcode_result),
-                findViewById(R.id.barcode_overlay));
-        ToggleButton barcodeToggle = findViewById(R.id.barcode_scan_toggle);
-        barcodeToggle.setOnCheckedChangeListener(
-                (button, checked) -> barcodeScanner.setEnabled(checked));
-        barcodeScanner.setEnabled(barcodeToggle.isChecked());
-        faceDetector = new PreviewFaceDetector(findViewById(R.id.face_result),
-                findViewById(R.id.face_overlay));
-        ToggleButton faceToggle = findViewById(R.id.face_detection_toggle);
-        faceToggle.setOnCheckedChangeListener((button, checked) -> faceDetector.setEnabled(checked));
-        faceDetector.setEnabled(faceToggle.isChecked());
+        addPreviewDetector(R.id.barcode_scan_toggle, new PreviewBarcodeScanner(
+                findViewById(R.id.barcode_result), findViewById(R.id.barcode_overlay)));
+        addPreviewDetector(R.id.face_detection_toggle, new PreviewFaceDetector(
+                findViewById(R.id.face_result), findViewById(R.id.face_overlay)));
+        addPreviewDetector(R.id.face_mesh_toggle, new PreviewFaceMeshDetector(
+                findViewById(R.id.face_mesh_result), findViewById(R.id.face_mesh_overlay)));
 
         View root = (View) previewContainer.getParent();
         root.addOnLayoutChangeListener((view, left, top, right, bottom,
@@ -202,9 +198,17 @@ public class MainActivity extends Activity {
         switchButton.setEnabled(false);
     }
 
+    private void addPreviewDetector(int toggleId, PreviewDetector<?> detector) {
+        previewDetectors.add(detector);
+        ToggleButton toggle = findViewById(toggleId);
+        toggle.setOnCheckedChangeListener((button, checked) -> detector.setEnabled(checked));
+        detector.setEnabled(toggle.isChecked());
+    }
+
     private void resetPreviewDetections() {
-        barcodeScanner.resetPreview();
-        faceDetector.resetPreview();
+        for (PreviewDetector<?> detector : previewDetectors) {
+            detector.resetPreview();
+        }
     }
 
     private void closeCamera() {
@@ -491,6 +495,15 @@ public class MainActivity extends Activity {
         int effectWidth = Math.max(1, width / EFFECT_SIZE_DIVISOR);
         int effectHeight = Math.max(1, height / EFFECT_SIZE_DIVISOR);
         setFrameSize(previewEffects, effectWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
+        // Reserve the top gap only if all four quarter-height cards still fit.
+        ViewGroup.MarginLayoutParams effectsParams =
+                (ViewGroup.MarginLayoutParams) previewEffects.getLayoutParams();
+        int topMargin = Math.min(effectsParams.getMarginStart(),
+                Math.max(0, height - previewEffects.getChildCount() * effectHeight));
+        if (effectsParams.topMargin != topMargin) {
+            effectsParams.topMargin = topMargin;
+            previewEffects.setLayoutParams(effectsParams);
+        }
         for (int i = 0; i < previewEffects.getChildCount(); i++) {
             setFrameSize(previewEffects.getChildAt(i), effectWidth, effectHeight);
         }
@@ -559,8 +572,9 @@ public class MainActivity extends Activity {
         }
         int frameRotation = (360 + (int) preview.getRotation()) % 360;
         boolean frontFacing = lensFacing == CameraCharacteristics.LENS_FACING_FRONT;
-        barcodeScanner.onPreviewFrame(preview, frameRotation, frontFacing);
-        faceDetector.onPreviewFrame(preview, frameRotation, frontFacing);
+        for (PreviewDetector<?> detector : previewDetectors) {
+            detector.onPreviewFrame(preview, frameRotation, frontFacing);
+        }
         processLiveSegmentation(frameRotation);
     }
 
@@ -786,8 +800,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         closeCamera();
-        barcodeScanner.close();
-        faceDetector.close();
+        for (PreviewDetector<?> detector : previewDetectors) {
+            detector.close();
+        }
         if (cameraThread != null) {
             cameraThread.quitSafely();
         }

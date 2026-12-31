@@ -21,11 +21,13 @@ final class PreviewFaceDetector extends PreviewDetector<Face> {
     private static final int MAX_FRAME_LONG_EDGE = 800;
     private static final int MAX_DETAILED_FACES = 2;
 
+    private final DetectionOverlayView overlay;
     private FaceDetector detector;
 
     PreviewFaceDetector(TextView resultView, DetectionOverlayView overlay) {
-        super(resultView, overlay, "Face detection", R.string.face_detection_waiting,
+        super(resultView, overlay::clear, "Face detection", R.string.face_detection_waiting,
                 R.string.face_detection_failed, MAX_FRAME_LONG_EDGE, DETECTION_INTERVAL_MS);
+        this.overlay = overlay;
         overlay.setOutlineColor(Color.rgb(255, 205, 66));
     }
 
@@ -41,7 +43,7 @@ final class PreviewFaceDetector extends PreviewDetector<Face> {
     }
 
     @Override
-    void showResults(List<Face> faces, FrameGeometry geometry) {
+    void showResults(List<Face> faces, FrameGeometry geometry, long elapsedMs) {
         List<RectF> boxes = new ArrayList<>(faces.size());
         for (Face face : faces) {
             boxes.add(geometry.previewBox(face.getBoundingBox()));
@@ -61,7 +63,8 @@ final class PreviewFaceDetector extends PreviewDetector<Face> {
                     probability(face.getLeftEyeOpenProbability()),
                     probability(face.getRightEyeOpenProbability())));
         }
-        render(boxes, details.toString());
+        overlay.setBoxes(boxes);
+        setResultText(details.toString());
     }
 
     private static long boxArea(Face face) {
