@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
 
     private FrameLayout previewContainer;
     private TextureView preview;
+    private View previewEffectsScroll;
     private LinearLayout previewEffects;
     private ImageView maskView;
     private ImageButton latestPhoto;
@@ -102,6 +103,7 @@ public class MainActivity extends Activity {
 
         previewContainer = findViewById(R.id.preview_container);
         preview = findViewById(R.id.camera_preview);
+        previewEffectsScroll = findViewById(R.id.preview_effects_scroll);
         previewEffects = findViewById(R.id.preview_effects);
         maskView = findViewById(R.id.mask_preview);
         performance = findViewById(R.id.performance_text);
@@ -118,6 +120,8 @@ public class MainActivity extends Activity {
                 findViewById(R.id.face_result), findViewById(R.id.face_overlay)));
         addPreviewDetector(R.id.face_mesh_toggle, new PreviewFaceMeshDetector(
                 findViewById(R.id.face_mesh_result), findViewById(R.id.face_mesh_overlay)));
+        addPreviewDetector(R.id.pose_detection_toggle, new PreviewPoseDetector(
+                findViewById(R.id.pose_detection_result), findViewById(R.id.pose_overlay)));
 
         View root = (View) previewContainer.getParent();
         root.addOnLayoutChangeListener((view, left, top, right, bottom,
@@ -494,15 +498,16 @@ public class MainActivity extends Activity {
                 displaySwapsAxes ? width : height);
         int effectWidth = Math.max(1, width / EFFECT_SIZE_DIVISOR);
         int effectHeight = Math.max(1, height / EFFECT_SIZE_DIVISOR);
-        setFrameSize(previewEffects, effectWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
-        // Reserve the top gap only if all four quarter-height cards still fit.
+        // FrameLayout caps the wrap-content ScrollView at the preview height minus its margin.
+        setFrameSize(previewEffectsScroll, effectWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
         ViewGroup.MarginLayoutParams effectsParams =
-                (ViewGroup.MarginLayoutParams) previewEffects.getLayoutParams();
+                (ViewGroup.MarginLayoutParams) previewEffectsScroll.getLayoutParams();
+        // Keep four quarter-height cards visible without scrolling whenever they fit.
         int topMargin = Math.min(effectsParams.getMarginStart(),
-                Math.max(0, height - previewEffects.getChildCount() * effectHeight));
+                height - EFFECT_SIZE_DIVISOR * (height / EFFECT_SIZE_DIVISOR));
         if (effectsParams.topMargin != topMargin) {
             effectsParams.topMargin = topMargin;
-            previewEffects.setLayoutParams(effectsParams);
+            previewEffectsScroll.setLayoutParams(effectsParams);
         }
         for (int i = 0; i < previewEffects.getChildCount(); i++) {
             setFrameSize(previewEffects.getChildAt(i), effectWidth, effectHeight);

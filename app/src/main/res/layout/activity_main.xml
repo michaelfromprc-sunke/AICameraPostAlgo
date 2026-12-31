@@ -18,6 +18,12 @@
                 android:layout_height="match_parent"
                 android:importantForAccessibility="no"
                 android:visibility="gone"/>
+        <com.example.aicamerapostalgo.PoseOverlayView
+                android:id="@+id/pose_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:visibility="invisible"/>
         <com.example.aicamerapostalgo.DetectionOverlayView
                 android:id="@+id/barcode_overlay"
                 android:layout_width="match_parent"
@@ -30,60 +36,78 @@
                 android:layout_height="match_parent"
                 android:importantForAccessibility="no"
                 android:visibility="gone"/>
-        <LinearLayout
-                android:id="@+id/preview_effects"
+        <ScrollView
+                android:id="@+id/preview_effects_scroll"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|start"
                 android:layout_marginStart="8dp"
                 android:layout_marginTop="8dp"
-                android:orientation="vertical">
-            <!-- 原始遮罩直接缩放到与预览同宽高比的窗口。 -->
-            <ImageView
-                    android:id="@+id/mask_preview"
+                android:scrollbars="vertical">
+            <LinearLayout
+                    android:id="@+id/preview_effects"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:contentDescription="@string/segmentation_mask"
-                    android:scaleType="fitXY"
-                    android:visibility="gone"/>
-            <TextView
-                    android:id="@+id/barcode_result"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="#B3000000"
-                    android:ellipsize="end"
-                    android:gravity="top|start"
-                    android:maxLines="6"
-                    android:padding="6dp"
-                    android:textColor="#FFFFFF"
-                    android:textSize="12sp"
-                    android:visibility="gone"/>
-            <TextView
-                    android:id="@+id/face_result"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="#CC000000"
-                    android:ellipsize="end"
-                    android:gravity="top|start"
-                    android:includeFontPadding="false"
-                    android:maxLines="9"
-                    android:padding="6dp"
-                    android:textColor="#FFFFFF"
-                    android:textSize="12sp"
-                    android:visibility="gone"/>
-            <TextView
-                    android:id="@+id/face_mesh_result"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="#B3000000"
-                    android:ellipsize="end"
-                    android:gravity="top|start"
-                    android:maxLines="6"
-                    android:padding="6dp"
-                    android:textColor="#FFFFFF"
-                    android:textSize="12sp"
-                    android:visibility="gone"/>
-        </LinearLayout>
+                    android:orientation="vertical">
+                <!-- 原始遮罩直接缩放到与预览同宽高比的窗口。 -->
+                <ImageView
+                        android:id="@+id/mask_preview"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/segmentation_mask"
+                        android:scaleType="fitXY"
+                        android:visibility="gone"/>
+                <TextView
+                        android:id="@+id/barcode_result"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="#B3000000"
+                        android:ellipsize="end"
+                        android:gravity="top|start"
+                        android:maxLines="6"
+                        android:padding="6dp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:visibility="gone"/>
+                <TextView
+                        android:id="@+id/face_result"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="#CC000000"
+                        android:ellipsize="end"
+                        android:gravity="top|start"
+                        android:includeFontPadding="false"
+                        android:maxLines="9"
+                        android:padding="6dp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:visibility="gone"/>
+                <TextView
+                        android:id="@+id/face_mesh_result"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="#B3000000"
+                        android:ellipsize="end"
+                        android:gravity="top|start"
+                        android:maxLines="6"
+                        android:padding="6dp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:visibility="gone"/>
+                <TextView
+                        android:id="@+id/pose_detection_result"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="#B3000000"
+                        android:ellipsize="end"
+                        android:gravity="top|start"
+                        android:maxLines="6"
+                        android:padding="6dp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:visibility="gone"/>
+            </LinearLayout>
+        </ScrollView>
     </FrameLayout>
     <LinearLayout
                 android:layout_width="match_parent"
@@ -136,6 +160,15 @@
                         android:checked="false"
                         android:textOn="@string/face_mesh_on"
                         android:textOff="@string/face_mesh_off"/>
+                <ToggleButton
+                        android:id="@+id/pose_detection_toggle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:minHeight="48dp"
+                        android:checked="false"
+                        android:textOn="@string/pose_detection_on"
+                        android:textOff="@string/pose_detection_off"/>
             </LinearLayout>
         </HorizontalScrollView>
         <TextView

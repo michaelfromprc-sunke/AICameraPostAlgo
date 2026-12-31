@@ -30,7 +30,7 @@ final class PreviewBarcodeScanner extends PreviewDetector<Barcode> {
     }
 
     @Override
-    Task<List<Barcode>> detect(InputImage image) {
+    Task<List<Barcode>> detect(InputImage image, int requestGeneration) {
         if (scanner == null) {
             scanner = BarcodeScanning.getClient();
         }

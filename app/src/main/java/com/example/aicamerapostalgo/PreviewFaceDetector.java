@@ -32,7 +32,7 @@ final class PreviewFaceDetector extends PreviewDetector<Face> {
     }
 
     @Override
-    Task<List<Face>> detect(InputImage image) {
+    Task<List<Face>> detect(InputImage image, int requestGeneration) {
         if (detector == null) {
             detector = FaceDetection.getClient(new FaceDetectorOptions.Builder()
                     .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)

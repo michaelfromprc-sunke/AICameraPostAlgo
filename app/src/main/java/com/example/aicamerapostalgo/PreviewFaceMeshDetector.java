@@ -32,7 +32,7 @@ final class PreviewFaceMeshDetector extends PreviewDetector<FaceMesh> {
     }
 
     @Override
-    Task<List<FaceMesh>> detect(InputImage image) {
+    Task<List<FaceMesh>> detect(InputImage image, int requestGeneration) {
         if (detector == null) {
             detector = FaceMeshDetection.getClient(new FaceMeshDetectorOptions.Builder()
                     .setUseCase(FaceMeshDetectorOptions.FACE_MESH)

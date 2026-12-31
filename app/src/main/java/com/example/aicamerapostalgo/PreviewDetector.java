@@ -59,6 +59,9 @@ abstract class PreviewDetector<T> {
         clearOverlay.run();
         setResultText(text(waitingText));
         resultView.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        if (!inFlight) {
+            onPreviewReset();
+        }
     }
 
     final void onPreviewFrame(TextureView preview, int rotationDegrees, boolean frontFacing) {
@@ -90,7 +93,7 @@ abstract class PreviewDetector<T> {
         Task<List<T>> task;
         long startedAt = SystemClock.elapsedRealtime();
         try {
-            task = detect(InputImage.fromBitmap(input, rotationDegrees));
+            task = detect(InputImage.fromBitmap(input, rotationDegrees), requestGeneration);
         } catch (RuntimeException error) {
             input.recycle();
             showFailure(error);
@@ -101,7 +104,8 @@ abstract class PreviewDetector<T> {
         task.addOnCompleteListener(completed -> {
             input.recycle();
             inFlight = false;
-            if (!enabled || requestGeneration != generation) {
+            if (!isCurrentPreview(requestGeneration)) {
+                onPreviewReset();
                 return;
             }
             if (!completed.isSuccessful()) {
@@ -151,7 +155,14 @@ abstract class PreviewDetector<T> {
         closeDetector();
     }
 
-    abstract Task<List<T>> detect(InputImage image);
+    // Called after invalidating the stream, once no task still owns an input bitmap.
+    void onPreviewReset() {}
+
+    final boolean isCurrentPreview(int requestGeneration) {
+        return enabled && requestGeneration == generation;
+    }
+
+    abstract Task<List<T>> detect(InputImage image, int requestGeneration);
     abstract void showResults(List<T> detections, FrameGeometry geometry, long elapsedMs);
     abstract void closeDetector();
 

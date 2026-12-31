@@ -33,6 +33,12 @@
     <string name="selfie_guide_farther">请退远一点</string>
     <string name="selfie_guide_face_camera">请正对镜头</string>
     <string name="selfie_guide_ready">已就绪，可拍照</string>
+    <string name="pose_detection_on">姿态检测：开</string>
+    <string name="pose_detection_off">姿态检测：关</string>
+    <string name="pose_detection_waiting">姿态检测\n等待预览帧</string>
+    <string name="pose_detection_failed">姿态检测失败</string>
+    <string name="pose_detection_empty">未检测到姿态\n推理 %1$d ms</string>
+    <string name="pose_detection_result">有效关键点\n%1$d / %2$d\n推理 %3$d ms</string>
     <string name="open_latest_photo">在相册中查看最近拍摄的照片</string>
     <string name="open_photo_unavailable">无法在相册中打开这张照片</string>
 </resources>
